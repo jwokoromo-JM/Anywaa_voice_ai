@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>ANYWAA VOICE AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
+header{padding:25px 18px;background:#17243a;text-align:center}
+header h1{color:#55d6be;margin:5px}
+header p{color:#bdc9d9}
+main{max-width:650px;margin:auto;padding:18px}
+.panel{background:#1b2940;padding:18px;border-radius:15px;margin-bottom:18px}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px}
+input{background:#fff;color:#111}
+button{background:#55d6be;color:#10202a;font-weight:bold;cursor:pointer}
+.word{background:#263750;padding:15px;border-radius:12px;margin:12px 0}
+.word h3{margin:0 0 8px;color:#55d6be}
+.word p{margin:6px 0}
+.small{font-size:13px;color:#bdc9d9}
+footer{text-align:center;color:#aab7c9;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>ANYWAA VOICE AI</h1>
+<p>Learn, preserve and share the Anywaa language.</p>
+<p>Developer: jwokoromo JM</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>Search vocabulary</h2>
+<input id="search" placeholder="Search English or Anywaa..." oninput="showWords()">
+</section>
+
+<section class="panel">
+<h2>Anywaa Dictionary</h2>
+<div id="words"></div>
+</section>
+
+<section class="panel">
+<h2>Add a word</h2>
+<input id="english" placeholder="English word">
+<input id="anywaa" placeholder="Anywaa word">
+<label class="small">Optional: add a native speaker audio recording</label>
+<input id="audio" type="file" accept="audio/*">
+<button onclick="addWord()">Add vocabulary</button>
+<p class="small">Please use spellings and recordings checked by an Anywaa speaker.</p>
+</section>
+</main>
+
+<footer>
+ANYWAA VOICE AI © 2026<br>
+Built by jwokoromo JM
+</footer>
+
+<script>
+const starter = [
+ {english:"Beautiful", anywaa:"Miërö"},
+ {english:"Family", anywaa:"ji paac"},
+ {english:"Person", anywaa:"dhaanhø"}
+];
+
+let words = JSON.parse(localStorage.getItem("anywaaWords") || "null") || starter;
+
+function save(){
+ localStorage.setItem("anywaaWords",JSON.stringify(words));
+}
+
+function showWords(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const area=document.getElementById("words");
+ area.innerHTML="";
+ words.filter(w=>(w.english+" "+w.anywaa).toLowerCase().includes(q))
+ .forEach(w=>{
+  const div=document.createElement("div");
+  div.className="word";
+  const h=document.createElement("h3");
+  h.textContent=w.english;
+  const p=document.createElement("p");
+  p.textContent="Anywaa: "+w.anywaa;
+  div.append(h,p);
+  if(w.audio){
+   const audio=document.createElement("audio");
+   audio.controls=true;
+   audio.src=w.audio;
+   audio.style.width="100%";
+   div.append(audio);
+  }else{
+   const note=document.createElement("p");
+   note.className="small";
+   note.textContent="Native pronunciation recording not added yet.";
+   div.append(note);
+  }
+  area.append(div);
+ });
+}
+
+function addWord(){
+ const english=document.getElementById("english").value.trim();
+ const anywaa=document.getElementById("anywaa").value.trim();
+ const file=document.getElementById("audio").files[0];
+
+ if(!english || !anywaa){
+  alert("Enter both the English and Anywaa words.");
+  return;
+ }
+
+ if(file && file.size>2*1024*1024){
+  alert("Please choose an audio file smaller than 2 MB.");
+  return;
+ }
+
+ const add=(audio)=>{
+  words.push({english,anywaa,audio:audio||""});
+  save();
+  showWords();
+  document.getElementById("english").value="";
+  document.getElementById("anywaa").value="";
+  document.getElementById("audio").value="";
+  alert("Word added!");
+ };
+
+ if(file){
+  const reader=new FileReader();
+  reader.onload=()=>add(reader.result);
+  reader.readAsDataURL(file);
+ }else{
+  add("");
+ }
+}
+
+showWords();
+</script>
+</body>
+</html>
